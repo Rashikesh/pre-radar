@@ -1,0 +1,22 @@
+{
+  "telecom": [
+    {
+      "isin": "INE397D01024",
+      "canonical_name": "Bharti Airtel",
+      "ticker": "BHARTIARTL.NS",
+      "aliases": ["bharti airtel", "airtel", "bharti airtel ltd"]
+    },
+    {
+      "isin": "INE669E01016",
+      "canonical_name": "Vodafone Idea",
+      "ticker": "IDEA.NS",
+      "aliases": ["vodafone idea", "vodafone idea ltd", "vil", "vi"]
+    },
+    {
+      "isin": "INE002A01018",
+      "canonical_name": "Reliance Jio",
+      "ticker": "RELIANCE.NS",
+      "aliases": ["reliance jio", "reliance jio infocomm", "jio"]
+    }
+  ]
+}

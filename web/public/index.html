@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pre-Earnings Radar — Regulatory Proxy Intelligence</title>
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --panel: #12161c;
+      --panel-hover: #181e26;
+      --border: #222933;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --green: #3fb950;
+      --green-bg: rgba(63, 185, 80, 0.12);
+      --red: #f85149;
+      --red-bg: rgba(248, 81, 73, 0.12);
+      --amber: #d29922;
+      --amber-bg: rgba(210, 153, 34, 0.12);
+      --accent: #58a6ff;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.45;
+    }
+
+    /* Header & Sector Bar */
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #0e1116;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+    }
+    .brand h1 { font-size: 15px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+    .tabs { display: flex; gap: 8px; }
+    .tab {
+      font-size: 12px; padding: 6px 12px; border-radius: 6px;
+      border: 1px solid var(--border); background: transparent; color: var(--muted);
+      cursor: pointer; font-weight: 500;
+    }
+    .tab.active { background: var(--panel-hover); color: var(--text); border-color: #364152; }
+    .tab.disabled { opacity: 0.45; cursor: not-allowed; }
+    .meta { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--muted); font-family: var(--mono); }
+    .qa-pill {
+      padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      background: var(--green-bg); color: var(--green); border: 1px solid rgba(63,185,80,0.3);
+      cursor: pointer;
+    }
+
+    /* Main Split Workspace */
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 18px;
+      padding: 20px 24px;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .card-title { font-size: 13px; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; color: var(--muted); }
+
+    /* KPI Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--border);
+    }
+    .kpi { padding: 14px 18px; border-right: 1px solid var(--border); }
+    .kpi:last-child { border-right: none; }
+    .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 20px; font-weight: 600; font-family: var(--mono); margin-top: 4px; }
+
+    /* Signal Matrix Table */
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      text-align: left; font-size: 11px; font-weight: 600; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.04em;
+      padding: 12px 16px; border-bottom: 1px solid var(--border);
+    }
+    td { padding: 15px 16px; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: middle; }
+    tbody tr { cursor: pointer; transition: background 0.15s ease; }
+    tbody tr:hover { background: var(--panel-hover); }
+    tbody tr.selected { background: #19222d; }
+    tbody tr.selected td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+
+    .op-name { font-weight: 600; font-size: 14px; }
+    .op-sub { font-size: 11px; color: var(--muted); font-family: var(--mono); margin-top: 2px; }
+    .num { font-family: var(--mono); font-size: 13px; }
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+
+    /* Mini VLR Bar */
+    .bar-wrap { width: 88px; height: 5px; background: #212832; border-radius: 3px; margin-top: 5px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 3px; }
+
+    /* Verdict Badges */
+    .badge {
+      display: inline-block; padding: 4px 9px; border-radius: 6px;
+      font-size: 11px; font-weight: 700; font-family: var(--mono); letter-spacing: 0.03em;
+    }
+    .badge.QUALITY_GROWTH { background: var(--green-bg); color: var(--green); border: 1px solid rgba(63,185,80,0.3); }
+    .badge.VOLUME_TRAP { background: var(--red-bg); color: var(--red); border: 1px solid rgba(248,81,73,0.35); }
+    .badge.NEUTRAL { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(210,153,34,0.3); }
+
+    /* Inspector Panel */
+    .inspector-body { padding: 18px; display: flex; flex-direction: column; gap: 16px; }
+    .verdict-box { padding: 14px; border-radius: 8px; border: 1px solid var(--border); background: #0f1318; }
+    .verdict-box.VOLUME_TRAP { border-color: rgba(248,81,73,0.4); background: rgba(248,81,73,0.06); }
+    .verdict-box.QUALITY_GROWTH { border-color: rgba(63,185,80,0.35); background: rgba(63,185,80,0.05); }
+    .verdict-reason { font-size: 13px; margin-top: 8px; color: var(--text); }
+
+    .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .m-box { background: #0e1217; border: 1px solid var(--border); border-radius: 8px; padding: 11px 13px; }
+    .m-label { font-size: 11px; color: var(--muted); }
+    .m-val { font-size: 16px; font-weight: 600; font-family: var(--mono); margin-top: 3px; }
+
+    .proof-box {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .proof-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .proof-btn {
+      text-decoration: none; font-size: 12px; font-family: var(--mono);
+      color: var(--accent); background: rgba(88, 166, 255, 0.1);
+      border: 1px solid rgba(88, 166, 255, 0.25);
+      padding: 6px 10px; border-radius: 6px;
+    }
+    .proof-btn:hover { background: rgba(88, 166, 255, 0.18); }
+
+    .footnote { font-size: 11px; color: var(--muted); padding: 12px 18px; border-top: 1px solid var(--border); margin-top: auto; }
+
+    /* QA Drawer */
+    .qa-panel {
+      display: none; background: #0e1319; border-bottom: 1px solid var(--border);
+      padding: 12px 24px; font-family: var(--mono); font-size: 12px; color: var(--muted);
+    }
+    .qa-panel.open { display: block; }
+    .qa-panel div { margin: 3px 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="dot"></div>
+      <h1>Pre-Earnings Radar</h1>
+    </div>
+    <div class="tabs">
+      <button class="tab active">Telecom · TRAI</button>
+      <button class="tab disabled" title="Phase 2">Life Insurance · LICouncil</button>
+      <button class="tab disabled" title="Phase 2">Broking · NSE</button>
+    </div>
+    <div class="meta">
+      <span id="period-label">Loading…</span>
+      <button id="qa-toggle" class="qa-pill">QA: Verified</button>
+    </div>
+  </header>
+
+  <div id="qa-panel" class="qa-panel"></div>
+
+  <main>
+    <!-- Left: Unified Signal Matrix -->
+    <section class="card">
+      <div class="card-head">
+        <span class="card-title">Signal Matrix · Volume vs. Unit Economics</span>
+        <span id="updated-at" style="font-size:11px;color:var(--muted);font-family:var(--mono);"></span>
+      </div>
+      <div class="kpi-strip">
+        <div class="kpi">
+          <div class="kpi-label">Tracked Net Adds</div>
+          <div id="kpi-adds" class="kpi-val">—</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Broadband Share</div>
+          <div id="kpi-bb" class="kpi-val">—</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Volume Traps Flagged</div>
+          <div id="kpi-traps" class="kpi-val">—</div>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Operator</th>
+            <th>MoM Adds</th>
+            <th>Active VLR</th>
+            <th>Broadband</th>
+            <th>Qtr Net Profit</th>
+            <th>Signal</th>
+          </tr>
+        </thead>
+        <tbody id="matrix-body"></tbody>
+      </table>
+      <div class="footnote">
+        * Note: RELIANCE.NS quarterly net income reflects consolidated Reliance Industries (O2C + Retail + Digital Services); standalone Jio segment P&amp;L will be isolated in Phase 2 XBRL ingestion.
+      </div>
+    </section>
+
+    <!-- Right: Divergence & Source Proof Inspector -->
+    <aside class="card">
+      <div class="card-head">
+        <span class="card-title">Divergence Inspector</span>
+        <span id="inspector-isin" style="font-size:11px;color:var(--muted);font-family:var(--mono);"></span>
+      </div>
+      <div id="inspector-body" class="inspector-body"></div>
+    </aside>
+  </main>
+
+  <script>
+    let snapshotData = null;
+    let selectedIsin = null;
+
+    function fmtCr(val) {
+      if (val === null || val === undefined) return "N/A";
+      const sign = val < 0 ? "-" : "";
+      return `${sign}₹${Math.abs(val).toLocaleString("en-IN", { maximumFractionDigits: 1 })} Cr`;
+    }
+
+    function renderInspector(sig) {
+      selectedIsin = sig.isin;
+      document.getElementById("inspector-isin").textContent = sig.isin;
+
+      const vlrColor = sig.vlr_active_pct >= 95 ? "var(--green)" : sig.vlr_active_pct < 90 ? "var(--red)" : "var(--amber)";
+      const profitClass = sig.quarterly_net_income_cr < 0 ? "neg" : "pos";
+      const covClass = sig.interest_coverage < 1 ? "neg" : "pos";
+
+      document.getElementById("inspector-body").innerHTML = `
+        <div>
+          <div style="font-size:20px;font-weight:700;">${sig.operator}</div>
+          <div class="op-sub">${sig.ticker} · Total Mobile Base: ${sig.total_subscribers_mn.toFixed(2)}M</div>
+        </div>
+
+        <div class="verdict-box ${sig.verdict}">
+          <span class="badge ${sig.verdict}">${sig.verdict.replace("_", " ")}</span>
+          <div class="verdict-reason">${sig.trap_reason}</div>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="m-box">
+            <div class="m-label">MoM Mobile Net Adds</div>
+            <div class="m-val ${sig.net_adds_mn >= 0 ? "pos" : "neg"}">
+              ${sig.net_adds_mn >= 0 ? "+" : ""}${sig.net_adds_mn.toFixed(3)}M
+            </div>
+          </div>
+          <div class="m-box">
+            <div class="m-label">Peak VLR Active Ratio</div>
+            <div class="m-val" style="color:${vlrColor};">${sig.vlr_active_pct.toFixed(2)}%</div>
+          </div>
+          <div class="m-box">
+            <div class="m-label">Quarterly Net Income</div>
+            <div class="m-val ${profitClass}">${fmtCr(sig.quarterly_net_income_cr)}</div>
+          </div>
+          <div class="m-box">
+            <div class="m-label">Interest Coverage (EBIT/Int)</div>
+            <div class="m-val ${covClass}">${sig.interest_coverage !== null ? sig.interest_coverage.toFixed(2) + "x" : "N/A"}</div>
+          </div>
+          <div class="m-box">
+            <div class="m-label">Mobile Broadband Base</div>
+            <div class="m-val">${sig.broadband_mn ? sig.broadband_mn.toFixed(2) + "M" : "N/A"}</div>
+          </div>
+          <div class="m-box">
+            <div class="m-label">Broadband Market Share</div>
+            <div class="m-val">${sig.broadband_share_pct ? sig.broadband_share_pct.toFixed(2) + "%" : "N/A"}</div>
+          </div>
+        </div>
+
+        <div class="proof-box">
+          <div class="card-title">Zero-Trust Source Proof (TRAI PDF)</div>
+          <div class="proof-links">
+            <a class="proof-btn" href="${snapshotData.source_url}#page=${sig.mobile_page_ref}" target="_blank" rel="noopener">
+              Verify Mobile Subs · p.${sig.mobile_page_ref} ↗
+            </a>
+            <a class="proof-btn" href="${snapshotData.source_url}#page=${sig.vlr_page_ref}" target="_blank" rel="noopener">
+              Verify Peak VLR · p.${sig.vlr_page_ref} ↗
+            </a>
+          </div>
+          <div class="op-sub">Archive: ${snapshotData.archived_pdf}</div>
+        </div>
+      `;
+
+      document.querySelectorAll("#matrix-body tr").forEach(tr => {
+        tr.classList.toggle("selected", tr.dataset.isin === sig.isin);
+      });
+    }
+
+    async function init() {
+      const res = await fetch("./signals.json", { cache: "no-store" });
+      snapshotData = await res.json();
+
+      document.getElementById("period-label").textContent = `PERIOD: ${snapshotData.report_period}`;
+      document.getElementById("updated-at").textContent = `SYNCED ${new Date(snapshotData.generated_at).toLocaleString()}`;
+
+      // QA validation panel
+      const qaPanel = document.getElementById("qa-panel");
+      qaPanel.innerHTML = snapshotData.validation_notes.map(n => `<div>${n}</div>`).join("");
+      document.getElementById("qa-toggle").onclick = () => qaPanel.classList.toggle("open");
+
+      // KPI Strip
+      const totalAdds = snapshotData.signals.reduce((acc, s) => acc + s.net_adds_mn, 0);
+      const totalBb = snapshotData.signals.reduce((acc, s) => acc + (s.broadband_share_pct || 0), 0);
+      const traps = snapshotData.signals.filter(s => s.verdict === "VOLUME_TRAP").length;
+
+      document.getElementById("kpi-adds").textContent = `${totalAdds >= 0 ? "+" : ""}${totalAdds.toFixed(2)}M`;
+      document.getElementById("kpi-adds").className = `kpi-val ${totalAdds >= 0 ? "pos" : "neg"}`;
+      document.getElementById("kpi-bb").textContent = `${totalBb.toFixed(2)}%`;
+      document.getElementById("kpi-traps").textContent = `${traps} / ${snapshotData.signals.length}`;
+      document.getElementById("kpi-traps").className = `kpi-val ${traps > 0 ? "neg" : "pos"}`;
+
+      // Render Matrix rows
+      const tbody = document.getElementById("matrix-body");
+      tbody.innerHTML = "";
+      snapshotData.signals.forEach(sig => {
+        const tr = document.createElement("tr");
+        tr.dataset.isin = sig.isin;
+        const barColor = sig.vlr_active_pct >= 95 ? "var(--green)" : sig.vlr_active_pct < 90 ? "var(--red)" : "var(--amber)";
+        tr.innerHTML = `
+          <td>
+            <div class="op-name">${sig.operator}</div>
+            <div class="op-sub">${sig.ticker} · ${sig.total_subscribers_mn.toFixed(1)}M subs</div>
+          </td>
+          <td class="num ${sig.net_adds_mn >= 0 ? "pos" : "neg"}">
+            ${sig.net_adds_mn >= 0 ? "+" : ""}${sig.net_adds_mn.toFixed(3)}M
+          </td>
+          <td class="num">
+            <div>${sig.vlr_active_pct.toFixed(2)}%</div>
+            <div class="bar-wrap"><div class="bar-fill" style="width:${Math.min(sig.vlr_active_pct, 100)}%;background:${barColor};"></div></div>
+          </td>
+          <td class="num">${sig.broadband_share_pct ? sig.broadband_share_pct.toFixed(2) + "%" : "—"}</td>
+          <td class="num ${sig.quarterly_net_income_cr < 0 ? "neg" : "pos"}">${fmtCr(sig.quarterly_net_income_cr)}</td>
+          <td><span class="badge ${sig.verdict}">${sig.verdict.replace("_", " ")}</span></td>
+        `;
+        tr.onclick = () => renderInspector(sig);
+        tbody.appendChild(tr);
+      });
+
+      // Auto-select the first VOLUME_TRAP row (Vodafone Idea) so the divergence stands out immediately
+      const defaultSig = snapshotData.signals.find(s => s.verdict === "VOLUME_TRAP") || snapshotData.signals[0];
+      if (defaultSig) renderInspector(defaultSig);
+    }
+
+    init().catch(err => {
+      document.getElementById("matrix-body").innerHTML =
+        `<tr><td colspan="6" style="color:var(--red);">Failed to load signals.json: ${err.message}</td></tr>`;
+    });
+  </script>
+</body>
+</html>

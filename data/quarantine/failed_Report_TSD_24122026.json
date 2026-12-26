@@ -1,0 +1,58 @@
+{
+  "notes": [
+    "[FAIL] Bharti Airtel: Printed total (406,961,738) != LSA sum (813,923,476), diff=406,961,738",
+    "[FAIL] Vodafone Idea: Printed total (176,355,530) != LSA sum (352,711,060), diff=176,355,530",
+    "[FAIL] Reliance Jio: Printed total (487,039,424) != LSA sum (974,078,848), diff=487,039,424",
+    "[OK] Tracked private telcos net adds: +3.13M."
+  ],
+  "parsed": {
+    "report_period": "November-26",
+    "mobile_page_ref": 29,
+    "vlr_page_ref": 36,
+    "broadband_page_ref": 26,
+    "operators": {
+      "INE397D01024": {
+        "isin": "INE397D01024",
+        "canonical_name": "Bharti Airtel",
+        "ticker": "BHARTIARTL.NS",
+        "prev_total": 405910393,
+        "curr_total": 406961738,
+        "lsa_sum_prev": 811820786,
+        "lsa_sum_curr": 813923476,
+        "total_subscribers_mn": 406.96,
+        "net_adds_mn": 1.051,
+        "vlr_active_pct": 98.8,
+        "broadband_mn": 378.1,
+        "broadband_share_pct": 35.98
+      },
+      "INE669E01016": {
+        "isin": "INE669E01016",
+        "canonical_name": "Vodafone Idea",
+        "ticker": "IDEA.NS",
+        "prev_total": 176123682,
+        "curr_total": 176355530,
+        "lsa_sum_prev": 352247364,
+        "lsa_sum_curr": 352711060,
+        "total_subscribers_mn": 176.36,
+        "net_adds_mn": 0.232,
+        "vlr_active_pct": 93.29,
+        "broadband_mn": 1050.84,
+        "broadband_share_pct": 100.0
+      },
+      "INE002A01018": {
+        "isin": "INE002A01018",
+        "canonical_name": "Reliance Jio",
+        "ticker": "RELIANCE.NS",
+        "prev_total": 485195423,
+        "curr_total": 487039424,
+        "lsa_sum_prev": 970390846,
+        "lsa_sum_curr": 974078848,
+        "total_subscribers_mn": 487.04,
+        "net_adds_mn": 1.844,
+        "vlr_active_pct": 98.56,
+        "broadband_mn": 516.23,
+        "broadband_share_pct": 49.13
+      }
+    }
+  }
+}

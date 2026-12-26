@@ -1,0 +1,66 @@
+{
+  "sector": "telecom",
+  "source": "TRAI",
+  "report_period": "November-26",
+  "source_url": "https://www.trai.gov.in/sites/default/files/2026-12/Report_TSD_24122026.pdf",
+  "archived_pdf": "data/raw/trai/Report_TSD_24122026.pdf",
+  "validation_passed": true,
+  "validation_notes": [
+    "[OK] Bharti Airtel: 22-LSA cross-foot verified (406,961,738 subs).",
+    "[OK] Vodafone Idea: 22-LSA cross-foot verified (176,355,530 subs).",
+    "[OK] Reliance Jio: 22-LSA cross-foot verified (487,039,424 subs).",
+    "[OK] Tracked private telcos net adds: +3.13M.",
+    "[OK] Tracked mobile broadband share sum: 97.77%."
+  ],
+  "generated_at": "2026-12-26T10:59:07.631109+00:00",
+  "signals": [
+    {
+      "isin": "INE397D01024",
+      "operator": "Bharti Airtel",
+      "ticker": "BHARTIARTL.NS",
+      "total_subscribers_mn": 406.96,
+      "net_adds_mn": 1.051,
+      "vlr_active_pct": 98.8,
+      "broadband_mn": 378.1,
+      "broadband_share_pct": 35.98,
+      "quarterly_net_income_cr": 8887.5,
+      "interest_coverage": 3.7,
+      "verdict": "QUALITY_GROWTH",
+      "trap_reason": "High active base (98.80% VLR) backed by positive quarterly earnings.",
+      "mobile_page_ref": 29,
+      "vlr_page_ref": 36
+    },
+    {
+      "isin": "INE669E01016",
+      "operator": "Vodafone Idea",
+      "ticker": "IDEA.NS",
+      "total_subscribers_mn": 176.36,
+      "net_adds_mn": 0.232,
+      "vlr_active_pct": 84.93,
+      "broadband_mn": 133.0,
+      "broadband_share_pct": 12.66,
+      "quarterly_net_income_cr": -5975.0,
+      "interest_coverage": -0.11,
+      "verdict": "VOLUME_TRAP",
+      "trap_reason": "Positive headline adds (+0.23M), but VLR is 84.93% with stressed profitability/debt coverage.",
+      "mobile_page_ref": 29,
+      "vlr_page_ref": 36
+    },
+    {
+      "isin": "INE002A01018",
+      "operator": "Reliance Jio",
+      "ticker": "RELIANCE.NS",
+      "total_subscribers_mn": 487.04,
+      "net_adds_mn": 1.844,
+      "vlr_active_pct": 98.56,
+      "broadband_mn": 516.23,
+      "broadband_share_pct": 49.13,
+      "quarterly_net_income_cr": 25548.0,
+      "interest_coverage": 5.55,
+      "verdict": "QUALITY_GROWTH",
+      "trap_reason": "High active base (98.56% VLR) backed by positive quarterly earnings.",
+      "mobile_page_ref": 29,
+      "vlr_page_ref": 36
+    }
+  ]
+}
