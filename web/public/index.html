@@ -177,6 +177,24 @@
     }
     .qa-panel.open { display: block; }
     .qa-panel div { margin: 3px 0; }
+
+    .table-scroll {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      table {
+        width: 100%;
+        min-width: 620px;
+        border-collapse: collapse;
+      }
+      @media (max-width: 640px) {
+        header, main { padding: 14px; }
+        .kpi-strip { grid-template-columns: 1fr; }
+        .kpi { border-right: none; border-bottom: 1px solid var(--border); }
+        .kpi:last-child { border-bottom: none; }
+        .metrics-grid { grid-template-columns: 1fr; }
+      }
   </style>
 </head>
 <body>
@@ -219,7 +237,7 @@
           <div id="kpi-traps" class="kpi-val">—</div>
         </div>
       </div>
-      <table>
+      <table class="table-scroll">
         <thead>
           <tr>
             <th>Operator</th>
